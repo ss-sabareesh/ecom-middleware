@@ -1,0 +1,323 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch"]
+  binaryTargets   = ["native", "linux-musl-openssl-3.0.x"]
+  engineType      = "binary"
+}
+
+datasource db {
+  provider          = "sqlserver"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String?  @unique
+  passwordHash String?
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@map("mw_users")
+}
+
+model FlightSchedule{
+  id Int @id @default(autoincrement())
+  carrier_code String
+  flight_number String
+  scheduled_date DateTime
+  scheduled_time String?
+  origin String
+  origin_iata_code String
+  origin_iata_name String?
+  destination String
+  destination_iata_code String
+  destination_iata_name String?
+  created_at            DateTime @default(now())
+  updated_at            DateTime @updatedAt
+
+  @@map("mw_flight_schedule") 
+}
+
+model AirportInformations{
+  id Int @id @default(autoincrement())
+  city_name String
+  airport_code String
+  airport_name String
+  country_name String
+  country_code String
+  world_area_code String
+  @@map("mw_airport_informations") 
+}
+
+model CronJobLog{
+  id Int @id @default(autoincrement())
+  cronjob_name String
+  status String?
+  message String? @db.NVarChar(MAX)
+  start_time DateTime
+  end_time DateTime?
+  created_at DateTime @default(now())
+
+  @@map("mw_cron_job_logs")
+}
+
+model Customer {
+  id             Int      @id @default(autoincrement())
+  bc_customer_id Int      @unique
+  staff_id       String?
+  avios_id       String?
+  created_at     DateTime @default(now())
+  refresh_token  String?  @db.Text
+  updated_at     DateTime @default(now()) @updatedAt
+
+  @@map("mw_customer_mapping")
+}
+
+model customerGroup {
+  id                  Int      @id @default(autoincrement())
+  customer_group_id   Int      @unique
+  customer_group_name String
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+
+  @@map("mw_bc_customer_group")
+}
+
+model apiKey {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique
+  api_key    String   @unique
+  created_at DateTime @default(now())
+
+  @@map("mw_api_key")
+}
+
+model bcUsers {
+  id        Int     @id @default(autoincrement()) @map("id")
+  user_id   Int     @unique @map("user_id")
+  email     String  @map("email")
+  user_name String?
+
+  
+  UserPermission UserPermission[]
+
+  @@map("bc_users")
+}
+
+model bcStores {
+  id           Int     @id @default(autoincrement()) @map("id")
+  store_hash   String  @unique @map("store_hash") @db.VarChar(10)
+  access_token String? @map("access_token")
+  scope        String? @map("scope")
+
+  @@map("bc_stores")
+}
+
+model bcStoreUsers {
+  id         Int      @id @default(autoincrement()) @map("id")
+  user_id    Int      @map("user_id")
+  store_hash String   @map("store_hash") @db.VarChar(10)
+  is_admin   Boolean? @map("is_admin") @default(false)
+
+  @@unique([user_id, store_hash])
+  @@index([user_id])
+  @@index([store_hash])
+  @@map("bc_store_users")
+}
+
+model userTimeline {
+  id           Int      @id @default(autoincrement())
+  user_id      Int
+  reference_id String
+  entity       String
+  action       String
+  created_at   DateTime @default(now())
+
+  @@map("mw_user_timeline")
+}
+
+model paymentTransactionRecords {
+  id             Int      @id @default(autoincrement())
+  bc_order_id    Int
+  mrn_number     String   @unique
+  session_id     String?
+  amount         String?
+  payment_method String
+  status         String
+  created_at     DateTime @default(now())
+
+  @@map("mw_payment_transaction_records")
+}
+
+model authorizationGatewayToken {
+  id           Int       @id @default(autoincrement())
+  bc_order_id  Int
+  mrn_number   String
+  gatewaytoken String
+  expiry       DateTime?
+
+  @@map("mw_authorization_gateway_token")
+}
+
+model apiLog {
+  id               Int      @id @default(autoincrement())
+  entity           String?
+  bc_order_id      Int?
+  reference_id     String?
+  payload_name     String?
+  url              String
+  request_payload  String?  @db.NVarChar(Max)
+  response_payload String?  @db.NVarChar(Max)
+  created_at       DateTime @default(now())
+
+  @@map("mw_api_log")
+}
+
+model returns {
+  id                    Int           @id @default(autoincrement())
+  return_id             String        @unique
+  order_id              Int
+  customer_id           Int           @default(0)
+  qdf_customer_id       String?
+  customer_email        String        @db.VarChar(255)
+  return_status_id      Int           @default(1)
+  payment_status        String?       @default("pending")
+  order_total_amount    Decimal       @db.Decimal(8, 2)
+  order_discount_amount Decimal       @default(0) @db.Decimal(8, 2)
+  avios_burned          Decimal?      @default(0) @db.Decimal(8, 2)
+  refund_amount         Decimal       @db.Decimal(8, 2)
+  payment_method        String?
+  user_type             String?       @db.VarChar(255)
+  created_by            String
+  qc_by                 String?
+  currency_code         String?
+  order_mrn             String?
+  refund_mrn            String?
+  staff_notes           String?       @db.NVarChar(255)
+  is_deleted            Boolean       @default(false)
+  qc_datetime           DateTime?
+  created_at            DateTime?     @default(now())
+  updated_at            DateTime?     @default(now()) @updatedAt
+  return_items          returnItems[] @relation("ReturnToItems")
+  return_status         returnStatus  @relation(fields: [return_status_id], references: [return_status_id])
+
+  @@index([order_id])
+  @@index([return_id])
+  @@index([return_status_id])
+  @@map("rr_returns")
+}
+
+model returnItems {
+  return_item_id        Int       @id @default(autoincrement())
+  bc_order_id           Int
+  return_id             Int
+  bc_product_id         Int
+  bc_order_item_id      Int
+  product_name          String    @db.VarChar(255)
+  product_sku           String    @db.NVarChar(255)
+  ordered_quantity      Int
+  return_quantity       Int
+  unit_price            Decimal   @db.Decimal(8, 2)
+  item_total_amount     Decimal   @db.Decimal(8, 2)
+  item_discount_amount  Decimal   @default(0) @db.Decimal(8, 2)
+  item_avios_burned     Decimal   @default(0) @db.Decimal(8, 2)
+  refund_amount         Decimal   @db.Decimal(8, 2)
+  return_reason         String?   @db.NVarChar(255)
+  staff_notes           String?   @db.NVarChar(255)
+  discounted_unit_price Decimal?  @db.Decimal(8, 2)
+  is_refunded           Boolean   @default(false)
+  is_deleted            Boolean   @default(false)
+  created_at            DateTime? @default(now())
+  updated_at            DateTime? @default(now()) @updatedAt
+  return                returns   @relation("ReturnToItems", fields: [return_id], references: [id])
+
+  @@index([bc_product_id])
+  @@index([return_id])
+  @@index([return_item_id])
+  @@map("rr_return_items")
+}
+
+model returnStatus {
+  return_status_id Int       @id @default(autoincrement())
+  label            String    @db.VarChar(255)
+  created_at       DateTime  @default(now())
+  updated_at       DateTime  @default(now()) @updatedAt
+  returns          returns[]
+
+  @@map("rr_return_status")
+}
+
+model orderFeedback {
+  id          Int      @id @default(autoincrement())
+  datetime    DateTime @map("datetime")
+  orderNumber String   @map("order_number")
+  rating      Int
+  feedback    String?  @db.Text
+  customerId  String   @map("customer_id")
+
+  @@map("mw_order_feedback")
+}
+
+model notificationLogs {
+  id             Int          @id @default(autoincrement())
+  scope          String
+  type           String
+  currentStatus  String?
+  dataId         String
+  hashId         String       @unique
+  isProcessed    Boolean      @default(false)
+  attemptedCount Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  emailLogs      emailLogs[]
+
+  @@map("mw_notification_logs")
+
+}
+
+model emailLogs {
+  id                Int              @id @default(autoincrement())
+  notificationLogId Int
+  toEmail           String?          
+  subject           String?          
+  template          String?          
+  status            String          
+  errorMessage      String?         
+  createdAt         DateTime         @default(now())
+
+  notificationLog   notificationLogs @relation(fields: [notificationLogId], references: [id], onDelete: Cascade)
+
+  @@map("mw_email_logs")
+
+}
+
+
+model omsPermission {
+  id              Int              @id @default(autoincrement())
+  permission_code String
+  label           String
+  created_at      DateTime         @default(now())
+  updated_at      DateTime         @default(now()) @updatedAt
+  is_active       Boolean          @default(true)
+  UserPermission  UserPermission[]
+
+  @@map("oms_permissions")
+
+}
+
+model UserPermission {
+  id           Int @id @default(autoincrement())
+  userId       Int 
+  permissionId Int
+  is_active       Boolean          @default(false)
+  user       bcUsers       @relation(fields: [userId], references: [user_id])
+  permission omsPermission @relation(fields: [permissionId], references: [id])
+
+  @@index([userId])
+  @@index([permissionId])
+  @@unique([userId, permissionId])
+
+  @@map("oms_user_permissions")
+}

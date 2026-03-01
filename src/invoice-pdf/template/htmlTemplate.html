@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}" dir="{{DIR}}">
+
+<head>
+  <title>{{TITLE}}</title>
+  <style type="text/css">
+    @media only screen {
+      html {
+        background: #fff;
+        min-height: 100%;
+      }
+    }
+
+    body {
+      background: #fff;
+      color: #000;
+      margin: 10px;
+      height: 100%;     
+      -moz-box-sizing: border-box;
+      -webkit-box-sizing: border-box;
+      box-sizing: border-box;
+      min-width: 100%;
+      -ms-text-size-adjust: 100%;
+      -webkit-text-size-adjust: 100%;
+      width: 100%;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body, td, th {
+    font-family: Arial, Sans-Serif;
+    font-size: 12px;
+    }
+
+    h1, h1 a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    .Invoice,
+    .PackingSlip {
+      border: 2px solid #cacaca;
+      padding: 5px;
+    }
+
+    .InvoiceTitle,
+    .PackingSlipTitle {
+      font-size: 15px;
+      font-weight: bold;
+      background: #672146;
+      background-color: #672146;
+      color: #fff;
+      padding: 5px;
+      margin-bottom: 10px;
+    }
+
+    .StoreAddress, .PickupLocationName {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .InvoiceHeading,
+    .PackingSlipHeading {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .CustomerDetails,
+    .AddressRow,
+    .InvoiceItems,
+    .InvoiceDetails,
+    .PackingSlipItems,
+    .PackingSlipDetails {
+      margin-bottom: 10px;
+    }
+
+    .InvoiceTable,
+    .PackingSlipTable {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    .InvoiceTable th,
+    .PackingSlipTable th {
+      font-weight: bold;
+      padding: 5px;
+      text-align: left;
+    }
+
+
+    .InvoiceTable td,
+    .PackingSlipTable td {
+      padding: 5px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    td.ProductQuantity,
+    th.ProductQuantity,
+    td.ProductCost,
+    th.ProductCost,
+    td.ProductTotal,
+    th.ProductTotal,
+    .InvoiceTotals td,
+    .InvoiceTotalRow td {
+      text-align: right;
+    }
+
+    .AddressRow, .InvoiceDetails, .PackingSlipDetails {
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .ShippingAddress, .BillingAddress,
+    .InvoiceDetailsLeft, .InvoiceDetailsRight,
+    .PackingSlipDetailsLeft, .PackingSlipDetailsRight {
+      float: left;
+      width: 48%;
+    }
+
+    .InvoiceItems,
+    .PackingSlipItems {
+      border-top: 1px solid #000;
+      padding-top: 10px;
+    }
+
+    .InvoiceItemList {
+      border-bottom: 1px solid #000;
+    }
+
+    .InvoiceItemDivider td {
+      padding-top: 10px;
+      border-top: 1px solid #000;
+    }
+
+    .DetailRow,
+    .ConfigurableProductRow {
+      clear: left;
+      margin-top: 6px;
+      padding-left: 140px;
+    }
+
+    .DetailRow .Label,
+    .ConfigurableProductRow .Label {
+      margin: 0 0 6px -140px;
+      float: left;
+      width: 130px;
+      padding-top: 1px;
+      display: inline;
+      position: relative;
+
+    }
+
+    .DetailRow .Value,
+    .ConfigurableProductRow .Value {
+      display: inline;
+    }
+
+    .InvoiceDetails .DetailRow .Label,
+    .PackingSlipDetails .DetailRow .Label {
+      font-weight: bold;
+    }
+
+    .ConfigurableProductRow {
+      font-size: 11px;
+      margin-left: 10px;
+    }
+
+    .InvoiceTotals .InvoiceTotal td {
+      font-weight: bold;
+    }
+
+    .ProductQuantity {
+      width: 50px;
+    }
+
+    .ProductCost, .ProductTotal {
+      width: 150px;
+    }
+
+    .PageBreak {
+      page-break-after: always;
+    }
+
+    .ProductPreOrder {
+      font-size: 11px;
+    }
+
+    .PickupContact {
+        margin-top: 10px;
+    }
+
+    body,
+    table,
+    tr,
+    td,
+    th,
+    div,
+    h1,
+    p,
+    img {
+      margin: 0;
+      padding: 0;
+    }
+
+    table {
+      border-collapse: collapse;
+      border-spacing: 0;
+      width: 100%;
+    }
+
+    td,
+    th {
+      border-collapse: collapse;
+    }
+
+    p,
+    a,
+    span,
+    img {
+      color: #333;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      -moz-hyphens: auto;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+      line-height: 1.57143;
+      word-wrap: break-word;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.21429;
+      font-family: "Times New Roman", Times, serif;
+      text-align: center;
+    }
+
+    h1:not(:last-child),
+    p:not(:last-child) {
+      margin: 0 0 32px;
+    }
+
+    a {
+      color: #2199e8;
+      display: inline-block;
+      text-decoration: none;
+    }
+
+    strong {
+      font-weight: 600;
+    }
+
+    img {
+      border: none;
+      display: block;
+      outline: 0;
+      text-align: center;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    hr {
+      border: none;
+      border-bottom: 1px solid #c1b496;
+    }
+
+    .preheader {
+      display: none;
+      font-size: 1px;
+      line-height: 1px;
+      max-height: 0;
+      max-width: 0;
+      mso-hide: all;
+      opacity: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+
+    .body>tr>td {
+      text-align: center;
+    }
+
+    .container,
+    .column {
+      margin: 0 auto;
+      width: 544px;
+    }
+
+    .column td,
+    .column th {
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .column--md-9 {
+      width: 75%;
+    }
+
+    .column--md-3 {
+      width: 25%;
+    }
+
+    .expander {
+      padding: 0 !important;
+      visibility: hidden;
+      width: 0;
+    }
+
+    .spacer--16 td {
+      font-size: 16px;
+      height: 16px;
+      line-height: 16px;
+    }
+
+    .spacer--24 td {
+      font-size: 24px;
+      height: 24px;
+      line-height: 24px;
+    }
+
+    .spacer--32 td {
+      font-size: 32px;
+      height: 32px;
+      line-height: 32px;
+    }
+
+    .spacer--40 td {
+      font-size: 40px;
+      height: 40px;
+      line-height: 40px;
+    }
+
+    .delimiter th {
+      vertical-align: middle;
+    }
+
+    .delimiter__image,
+    .delimiter__image-block {
+      width: 48px;
+    }
+
+    .logo td {
+      padding: 24px 0;
+    }
+
+    .logo a {
+      color: #333;
+      display: block;
+      text-align: center;
+      margin-top: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .logo img {
+      color: #333;
+      text-decoration: none;
+      margin: 0 auto;
+    }
+
+    .logo span {
+      color: #333;
+      font-size: 36px;
+      font-weight: 600;
+    }
+
+    h2 {
+      color: #333;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 21px;
+      font-weight: 500;
+      -moz-hyphens: auto;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+      line-height: 1.57143;
+      margin: 0 0 4px;
+      word-wrap: break-word;
+    }
+
+    .testMessage div {
+      background: #fff9e5;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .payment-message div {
+      background: #fff9e5;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .payment-message .payment-offline {
+      text-align: left;
+    }
+
+    .products {
+      border-top: 1px solid #c1b496;
+    }
+
+    .products__item {
+      border-bottom: 1px solid #c1b496;
+    }
+
+    .products__item th {
+      padding-bottom: 16px;
+      padding-top: 16px;
+    }
+
+    .products__image-container {
+      height: 80px;
+      width: 80px;
+    }
+
+    .products__image {
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      height: 78px;
+      width: 78px;
+    }
+
+    .products__item .products__content,
+    .products__item .products__quantity,
+    .products__item .products__total {
+      vertical-align: top;
+    }
+
+    .products__content:not(:first-child) {
+      padding-left: 24px;
+    }
+
+    .products__content {
+      padding-right: 24px;
+    }
+
+    .products__content p:not(:last-child) {
+      margin: 0 0 4px;
+    }
+
+    .products__content .products__download {
+      margin-top: 12px;
+    }
+
+    .products__sku,
+    .products__brand,
+    .products__options,
+    .products__attributes,
+    .products__preorder,
+    .products__configurable-fields p,
+    .products__event,
+    .products__price {
+      font-size: 12px;
+      line-height: 1.666667;
+    }
+
+    .products__quantity {
+      width: 75px;
+    }
+
+    .products__total {
+      width: 100px;
+    }
+
+    .products__total p {
+      text-align: right;
+    }
+
+    .total>tr>th {
+      text-align: right;
+    }
+
+    .total__content {
+      width: auto;
+      margin: 0 0 0 auto;
+    }
+
+    .total__name,
+    .total__value {
+      padding-bottom: 4px;
+    }
+
+    .total__item .total__name p {
+      text-align: right;
+    }
+
+    .total__value {
+      padding-left: 15px;
+    }
+
+    .total__value p {
+      text-align: right;
+    }
+
+    .payment-message p:not(:last-child) {
+      margin: 0 0 8px;
+    }
+
+    .addresses__content,
+    .addresses__content dt,
+    .addresses__content dd {
+      margin: 0;
+      color: #333;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      -moz-hyphens: auto;
+      -webkit-hyphens: auto;
+      hyphens: auto;
+      line-height: 1.57143;
+      text-transform: uppercase;
+      word-wrap: break-word;
+    }
+
+    .addresses__content {
+      border-top: 1px solid #c1b496;
+      padding-top: 12px;
+    }
+
+    .addresses__content dd {
+      display: list-item;
+      margin: 0 0 0 25px;
+    }
+
+    .addresses__name {
+      text-transform: none;
+    }
+
+    .customer-message {
+      border-top: 1px solid #c1b496;
+      padding-top: 12px;
+    }
+
+    .check {
+      border: 1px solid #032715;
+      border-radius: 4px;
+      -moz-box-sizing: border-box;
+      -webkit-box-sizing: border-box;
+      box-sizing: border-box;
+      color: #180d22;
+      display: inline-block;
+      font-weight: normal;
+      padding: 14px 44px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      font-family: Arial, Helvetica, sans-serif;
+      text-align: center;
+      font-size: 0.8rem;
+      width: 100%;
+      text-decoration: none;
+    }
+
+    .borderBottom {
+      border-bottom: 1px solid #c1b496;
+      margin: 40px 60px;
+    }
+
+    .store p {
+      margin: 0;
+    }
+
+    .store a {
+      color: #777;
+      font-size: 12px;
+    }
+
+    .store-button a {
+      border: 1px solid #999;
+      border-radius: 4px;
+      -moz-box-sizing: border-box;
+      -webkit-box-sizing: border-box;
+      box-sizing: border-box;
+      color: #777;
+      padding: 3px 15px;
+      text-align: center;
+      white-space: nowrap;
+      width: 100%;
+    }
+
+    .footerSection {
+      width: 650px;
+      margin: 0 auto;
+    }
+
+    .help-section {
+      text-align: center;
+      padding: 32px 60px;
+      background-color: #f9f6ef;
+    }
+
+    .help-title {
+      font-size: 24px;
+      color: #000;
+      margin-bottom: 1rem;
+      font-family: "Times New Roman", Times, serif;
+    }
+
+    .help-text {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 12px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .help-links {
+      display: flex;
+      padding-bottom: 1rem;
+      justify-content: center;
+      width: 100%;
+      border-bottom: 1px solid #c1b496;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .help-link {
+      text-decoration: none;
+      color: #000;
+      font-size: 15px;
+      margin: 1rem;
+      width: 33%;
+    }
+
+    .help-link:first-of-type {
+      width: 100%;
+    }
+
+    .help-link-icon {
+      margin-right: 8px;
+      margin-top: 3px;
+    }
+
+    .footer {
+      background-color: #032715;
+      color: #f9f6ef;
+      padding: 2rem 2.5rem;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    .footer-icons {
+      text-align: center;
+      padding-top: 20px;
+      padding-bottom: 20px;
+    }
+
+    .footer-content a {
+      color: #fff;
+      text-decoration: underline;
+      text-decoration-thickness: 0.1px;
+      text-transform: capitalize;
+      font-style: normal;
+      font-size: 12px;
+      width: fit-content;
+      margin: 0 0.5rem;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .footer-icon {
+      margin: 0 10px;
+      color: #fff;
+      font-size: 24px;
+    }
+
+    .footer-text {
+      margin-bottom: 40px;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    .footer-address {
+      font-size: 10px;
+      color: #fff;
+    }
+
+    .footer-webLink {
+      text-align: center;
+      font-size: 12px;
+      line-height: 16px;
+      font-variant-numeric: lining-nums;
+      color: #f9f6ef;
+      text-decoration: none;
+    }
+
+    .footer-link:hover,
+    .footer-icon:hover {
+      color: #aaa;
+    }
+
+    .InvoiceStoreDetails {
+      margin-top: 24px;
+    }
+
+    @media only screen and (max-width: 599px) {
+      img {
+        height: auto !important;
+        width: auto !important;
+      }
+
+      .help-links {
+        display: unset !important;
+      }
+
+      .help-link {
+        width: 100%;
+      }
+
+      .help-link:first-of-type {
+        width: 100%;
+      }
+
+      .help-link:last-of-type {
+        width: 100%;
+      }
+
+      .container {
+        width: 100% !important;
+      }
+
+      .column {
+        -moz-box-sizing: border-box;
+        -webkit-box-sizing: border-box;
+        box-sizing: border-box;
+        height: auto !important;
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+      }
+
+      .column--xs-12 {
+        display: inline-block !important;
+        width: 100% !important;
+      }
+
+      .delimiter__image {
+        width: 48px !important;
+      }
+
+      .products__image {
+        width: 78px !important;
+        height: 78px !important;
+      }
+
+      .products__content,
+      .products__quantity,
+      .products__total {
+        -moz-box-sizing: border-box;
+        -webkit-box-sizing: border-box;
+        box-sizing: border-box;
+        display: inline-block !important;
+      }
+
+      .products__content {
+        padding-bottom: 0 !important;
+        padding-right: 0 !important;
+        width: 100% !important;
+      }
+
+      .products__quantity,
+      .products__total {
+        padding-top: 4px !important;
+        width: 50% !important;
+      }
+
+      .products__quantity {
+        padding-left: 24px !important;
+      }
+
+      .products__total p {
+        text-align: right;
+      }
+
+      .store th {
+        padding-bottom: 16px !important;
+      }
+
+      .store p {
+        text-align: center !important;
+      }
+
+      .store-button a {
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+    }
+
+    /* Add RTL support */
+    [dir="rtl"] {
+      text-align: right;
+    }
+
+    [dir="rtl"] .InvoiceTable th,
+    [dir="rtl"] .InvoiceTable td {
+      text-align: right;
+    }
+
+    [dir="rtl"] .InvoiceDetailsLeft,
+    [dir="rtl"] .InvoiceDetailsRight {
+      float: right;
+    }
+
+    [dir="rtl"] .DetailRow .Label {
+      float: right;
+      margin: 0 -140px 6px 0;
+    }
+
+    [dir="rtl"] .DetailRow {
+      padding-right: 140px;
+      padding-left: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="Invoice">
+
+    <div id="Logo" style="
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 40px;
+      margin-bottom: 40px;      
+    ">
+     <a id="storeUrl" href="https://dukkan.qatardutyfree.com">
+        <img src="data:image/svg+xml;base64, {{BASE64_LOGO}}" border="0" id="logoImage" alt="Dukkan - Qatar Duty Free"/>
+      </a>
+    </div>
+    <div class="InvoiceTitle" id="invoiceTitleBody">
+    </div>
+
+    <div class="StoreAddress" id="storeAddressBody"></div>
+
+    <div class="AddressRow">
+      <div class="BillingAddress" id="billingAddressBody">
+      </div>
+      <div class="ShippingAddress" id="shippingAddressBody">
+      </div>
+    </div>
+
+    <div class="InvoiceDetails" id="invoiceDetailsBody">
+    </div>
+
+    <div class="InvoiceItems">
+      <div class="InvoiceHeading">{{ORDER_ITEMS}}</div>
+      <table class="InvoiceTable">
+        <thead>
+          <tr>
+            <th class="ProductShippingAddress" style="display: none">
+              {{SHIPPING_ADDRESS}}
+            </th>
+            <th class="ProductQuantity">{{QTY}}</th>
+            <th class="ProductSku">{{CODE_SKU}}</th>
+            <th class="ProductDetails">{{PRODUCT_NAME}}</th>
+            <th class="ProductCost" text-align="right">{{PRICE}}</th>
+            <th class="ProductTotal" text-align="right">{{TOTAL}}</th>
+          </tr>
+        </thead>
+        <tbody class="InvoiceItemList" id="invoiceItemListBody">
+        </tbody>
+        <tbody class="InvoiceTotals" id="invoiceTotalsBody">
+        </tbody>
+      </table>
+    </div>
+    <div class="InvoiceComments">
+      <div class="InvoiceHeading">{{COMMENTS}}</div>
+      <p id="commentBody"></p>
+    </div>
+
+    <div class="collectionDetails" id="collectionDetailsBody"></div>
+
+    <div class="InvoiceStoreDetails" id="invoiceStoreDetailsBody">
+    </div>
+
+   <div style="width: 100%;height: 40px;display: flex;justify-content: left;align-items: center;margin-top: 10px;margin-bottom: 10px;padding-left: 10px;">
+      <img src="data:image/svg+xml;base64, {{BASE64_LOGO}}" border="0" id="logoImage" alt="Dukkan - Qatar Duty Free"/>
+    </div> 
+  </div>
+
+
+  <script type="text/javascript">window.setTimeout("window.print();", 1000);</script>
+</body>
+
+</html>

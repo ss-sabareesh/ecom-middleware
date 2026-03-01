@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "assets": ["**/template/*.html", "**/template/*.xml", "**/template/*.png", "**/template/*.svg", "**/*.json"]
+  }
+}
